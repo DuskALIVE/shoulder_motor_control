@@ -1,0 +1,22 @@
+# Build artifacts
+daemon_cpp/build/
+*.o
+*.so
+*.dylib
+*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime logs & local calibration
+logs/
+config/imu_calibration.json
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

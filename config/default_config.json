@@ -1,0 +1,113 @@
+{
+  "ipc": {
+    "daemon_host": "127.0.0.1",
+    "daemon_port": 9101,
+    "brain_hz": 50.0,
+    "daemon_hz": 200.0
+  },
+  "imu": {
+    "port": "/dev/ttyAMA0",
+    "baud": 115200,
+    "timeout_s": 0.35,
+    "complementary_alpha": 0.94,
+    "gyro_lpf_hz": 8.0,
+    "calibration_file": "config/imu_calibration.json",
+    "cal_hold_sec": 2.0,
+    "cal_min_span_deg": 45.0,
+    "cal_default_max_deg": 150.0
+  },
+  "motor": {
+    "port": "/dev/ttyUSB0",
+    "motor_id": 0,
+    "gear_ratio": 6.33,
+    "q_sign": 1.0,
+    "tau_sign": 1.0,
+    "tau_scale": 1.0,
+    "temp_fault_c": 65,
+    "heartbeat_timeout_ms": 250,
+    "imu_timeout_ms": 350,
+    "soft_stop_ramp_s": 0.30,
+    "soft_stop_hold_s": 0.45
+  },
+  "biomechanics": {
+    "arm_static_moment_kgm": 1.001,
+    "tool_mass_kg": 1.0,
+    "tool_moment_arm_m": 0.65,
+    "gravity_mps2": 9.81,
+    "arm_inertia_kgm2": 0.38,
+    "arm_damping_nms_rad": 0.65,
+    "assist_level": 0.70,
+    "assist_presets": {
+      "0": 0.0,
+      "1": 0.40,
+      "2": 0.70,
+      "3": 1.00
+    }
+  },
+  "transmission": {
+    "cuff_lever_arm_m": 0.22,
+    "rod_angle_correction": 1.05,
+    "efficiency": 0.78,
+    "drum_radius_m": 0.02,
+    "bench_angle_scale": 1.0,
+    "bench_torque_scale": 0.12
+  },
+  "intent_fsm": {
+    "assist_enter_deg": 45.0,
+    "assist_exit_deg": 40.0,
+    "lift_enter_dps": 12.0,
+    "lift_exit_dps": 5.0,
+    "lower_enter_dps": -10.0,
+    "lower_exit_dps": -4.0,
+    "hold_deviation_deg": 4.0,
+    "dwell_ms": 60.0,
+    "lower_target_dps": 50.0,
+    "lower_min_dps": 30.0,
+    "lower_max_dps": 90.0,
+    "lower_extra_damping_nm": 1.5
+  },
+  "mpc": {
+    "horizon": 12,
+    "dt_s": 0.02,
+    "max_iters": 25,
+    "step_size": 0.08,
+    "du_max_nm": 2.0,
+    "tau_shoulder_min_nm": -10.0,
+    "tau_shoulder_max_nm": 18.0,
+    "soft_margin_deg": 5.0,
+    "weights": {
+      "FREE":  {"q_theta": 0.0,  "q_omega": 0.5,  "r_u": 2.0,  "r_du": 1.0},
+      "LIFT":  {"q_theta": 18.0, "q_omega": 2.5,  "r_u": 0.08, "r_du": 0.35},
+      "HOLD":  {"q_theta": 12.0, "q_omega": 4.0,  "r_u": 0.12, "r_du": 0.60},
+      "LOWER": {"q_theta": 4.0,  "q_omega": 22.0, "r_u": 0.10, "r_du": 0.50}
+    }
+  },
+  "modes": {
+    "bench_track": {
+      "tau_out_max_nm": 1.5,
+      "dq_out_max_rads": 3.0,
+      "pid": {"kp": 2.2, "ki": 0.35, "kd": 0.18},
+      "mit_kd": 0.08,
+      "ff_gain": 0.05
+    },
+    "bench_torque_feel": {
+      "tau_out_max_nm": 1.2,
+      "dq_out_max_rads": 2.5,
+      "pid": {"kp": 0.35, "ki": 0.0, "kd": 0.15},
+      "mit_kd": 0.12,
+      "ff_gain": 1.0
+    },
+    "exo_coupled": {
+      "tau_out_max_nm": 2.6,
+      "dq_out_max_rads": 2.5,
+      "pid": {"kp": 1.8, "ki": 0.20, "kd": 0.25},
+      "mit_kd": 0.15,
+      "ff_gain": 1.0
+    }
+  },
+  "web": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "history_len": 300
+  }
+}
