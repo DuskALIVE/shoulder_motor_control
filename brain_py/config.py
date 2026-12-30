@@ -1,4 +1,4 @@
-"""Configuration loading and biomechanics / cable-transmission kinematic helpers."""
+"""Configuration loading and biomechanics / external-gear kinematic helpers."""
 
 from __future__ import annotations
 
@@ -36,13 +36,8 @@ def shoulder_torque_to_motor(tau_shoulder_nm: float, op_mode: str, cfg: Dict[str
     """Convert desired shoulder assist torque (N*m) to motor output-shaft torque (N*m)."""
     tr = cfg["transmission"]
     if op_mode == "exo_coupled":
-        lever = float(tr["cuff_lever_arm_m"])
-        corr = float(tr["rod_angle_correction"])
-        eta = float(tr["efficiency"])
-        drum_r = float(tr["drum_radius_m"])
-        f_rod = (tau_shoulder_nm / lever) * corr
-        f_rope = f_rod / eta
-        return f_rope * drum_r
+        # Ideal external gears: opposite rotation, equal power at both shafts.
+        return -tau_shoulder_nm * tr["pinion_teeth"] / tr["driven_teeth"]
     # Safe scaled torque for bench_track / bench_torque_feel
     return tau_shoulder_nm * float(tr["bench_torque_scale"])
 
@@ -58,10 +53,7 @@ def shoulder_angle_to_motor(theta_rad: float, theta_min_rad: float, theta_max_ra
                 and abs(theta_max_rad - theta_min_rad) > 1e-3):
             frac = (theta_rad - theta_min_rad) / (theta_max_rad - theta_min_rad)
             return motor_cal_low + frac * (motor_cal_high - motor_cal_low)
-        lever = float(tr["cuff_lever_arm_m"])
-        drum_r = float(tr["drum_radius_m"])
-        corr = float(tr["rod_angle_correction"])
-        return (theta_rad - theta_min_rad) * (lever / (drum_r * corr))
+        return -(theta_rad - theta_min_rad) * tr["driven_teeth"] / tr["pinion_teeth"]
     return (theta_rad - theta_min_rad) * float(tr["bench_angle_scale"])
 
 
@@ -76,8 +68,5 @@ def shoulder_omega_to_motor(omega_rads: float, theta_min_rad: float, theta_max_r
                 and abs(theta_max_rad - theta_min_rad) > 1e-3):
             slope = (motor_cal_high - motor_cal_low) / (theta_max_rad - theta_min_rad)
             return omega_rads * slope
-        lever = float(tr["cuff_lever_arm_m"])
-        drum_r = float(tr["drum_radius_m"])
-        corr = float(tr["rod_angle_correction"])
-        return omega_rads * (lever / (drum_r * corr))
+        return -omega_rads * tr["driven_teeth"] / tr["pinion_teeth"]
     return omega_rads * float(tr["bench_angle_scale"])

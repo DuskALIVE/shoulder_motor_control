@@ -35,7 +35,7 @@ class TestExoControl(unittest.TestCase):
         self.cfg = load_config(ROOT / "config" / "default_config.json")
 
     def test_biomechanics_and_transmission_match_report(self) -> None:
-        # Report Appendix 2: naked arm peak ~9.82 N*m, 1 kg tool peak ~16.19 N*m, motor torque ~1.98 N*m
+        # Report Appendix 2: naked arm peak ~9.82 N*m, 1 kg tool peak ~16.19 N*m, 26T pinion drives 54T gear
         tau_1kg = gravity_torque_shoulder(math.radians(90.0), self.cfg, assist_level=1.0)
         self.assertAlmostEqual(tau_1kg, 16.20, delta=0.05)
 
@@ -45,7 +45,7 @@ class TestExoControl(unittest.TestCase):
         self.assertAlmostEqual(tau_naked, 9.82, delta=0.05)
 
         tau_motor = shoulder_torque_to_motor(16.19, "exo_coupled", self.cfg)
-        self.assertAlmostEqual(tau_motor, 1.98, delta=0.03)
+        self.assertAlmostEqual(tau_motor, -16.19 * 26 / 54, places=6)
 
     def test_imu_parsers_legacy_and_compact(self) -> None:
         legacy = (

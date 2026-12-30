@@ -45,10 +45,8 @@
     }
   },
   "transmission": {
-    "cuff_lever_arm_m": 0.22,
-    "rod_angle_correction": 1.05,
-    "efficiency": 0.78,
-    "drum_radius_m": 0.02,
+    "pinion_teeth": 26,
+    "driven_teeth": 54,
     "bench_angle_scale": 1.0,
     "bench_torque_scale": 0.12
   },
